@@ -75,7 +75,8 @@
       (plist-put state :sent (1+ (plist-get state :sent)))
       (setq unread-command-events
             (append unread-command-events
-                    `((wheel-up ,(posn-at-x-y 100 100 window) 1 nil
+                    `((,(if (< (plist-get state :delta) 0) 'wheel-down 'wheel-up)
+                       ,(posn-at-x-y 100 100 window) 1 nil
                                 (0.0 . ,(float (plist-get state :delta)))))))
       (run-at-time (plist-get state :interval) nil #'scroll-replay--step))))
 
@@ -106,7 +107,8 @@
 
 (cl-defun scroll-replay-run (window out &key (events 45) (delta 14)
                                     (interval 0.06) (from 300))
-  "Scroll WINDOW up by EVENTS wheel events of DELTA pixels; result to OUT.
+  "Scroll WINDOW by EVENTS wheel events of DELTA pixels; result to OUT.
+A negative DELTA scrolls toward the end of the buffer.
 Start FROM lines below the window's start.  Send one event every
 INTERVAL seconds."
   (when scroll-replay--state

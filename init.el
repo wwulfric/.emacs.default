@@ -42,6 +42,7 @@
 
 
 (require 'global-shortkeys)
+(require 'init-macos-input)
 ;; Editing defaults and completion are independent of the visual theme.
 (setq-default indent-tabs-mode nil)
 (fset 'yes-or-no-p 'y-or-n-p)

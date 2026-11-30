@@ -596,11 +596,14 @@ make redisplay move the window start back after an upward wheel event."
   (let* ((begin (plist-get block :begin))
          (finish (plist-get block :end))
          (face (if (derived-mode-p 'org-mode) 'org-block 'my-writing-code-block))
+         ;; This is horizontal padding; let the font determine its height.
+         ;; A one-pixel stretch glyph gives blank code lines inconsistent
+         ;; metrics during pixel scrolling and cursor redisplay, causing
+         ;; the editor to jump back after scrolling to the buffer start.
          (padding (propertize " " 'face face 'display
                               `(space :width ,(if (display-graphic-p)
                                                   (list my/writing-code-left-padding)
-                                                (ceiling my/writing-code-left-padding 8.0))
-                                      :height (1))))
+                                                (ceiling my/writing-code-left-padding 8.0)))))
          (vertical (and (display-graphic-p) (> my/writing-code-vertical-padding 0))))
     (save-excursion
       (goto-char (max begin start (point-min)))

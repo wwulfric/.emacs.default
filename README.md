@@ -11,7 +11,7 @@ minibuffer 面板、Islands 卡片布局，以及来自 [git-islands](https://gi
 - **Find 和 Problems 工具窗口**（`s-3`、`s-6`），底部的列表由 [tool-islands](https://github.com/wwulfric/tool-islands) 绘制。
 - **Alt+Enter**（`M-RET`）：在光标旁列出语言服务器的 quick fix 和重构。
 - **Extend Selection**（`M-<up>` / `M-<down>`）和 **Recent Locations**（`S-s-e`）。
-- **Parameter Info**（`s-P`）：在调用上方显示参数，输入 `(` 或 `,` 时自动弹出。
+- **类型与参数信息**（`⌘⇧P`）：在变量、形参或实参上查看语言服务器提供的类型。光标在空参数位置时显示调用签名，输入 `(` 或 `,` 也会自动显示签名。
   **Inlay hints** 默认打开，`M-x my/inlay-hints-toggle` 可以关掉。
 - **多光标**（`s-d` 等），由 multiple-cursors 提供。鼠标操作和 IntelliJ 一样：
   ⌥⇧ 点击加一个光标或去掉已有的；⌥⇧ 拖动则在拖过的每一行各放一个光标和选区（列选择）。
@@ -111,7 +111,7 @@ sh tests/run.sh tests/editing-tests.el tests/init-frame-title-tests.el
 | `s-3` | Focus the Find tool window; hide it when already focused |
 | `s-6` | Focus the Problems tool window; hide it when already focused |
 | `s-E` `S-s-e` | Go to a place visited or changed lately, chosen from a list |
-| `s-P` | Show the parameters of the call around point, as Cmd-P does in IntelliJ |
+| `s-P` | Show type info at point, or the call signature in an empty argument slot |
 | `s-[` `C-c n b` | Go back to the previous position in xref history |
 | `s-]` `C-c n f` | Go to the point where a previous M-, was invoked |
 | `M-<f7>` | List the usages of the symbol at point in the Find tool window |

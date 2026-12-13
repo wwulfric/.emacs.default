@@ -1,9 +1,9 @@
 ;;; init-parameter-info.el --- IntelliJ's Parameter Info and inlay hints -*- lexical-binding: t; -*-
 
 ;;; Commentary:
-;; Parameter Info: s-P (Cmd-Shift-P: IntelliJ's Cmd-P, which is the search
-;; here, with Shift) shows the parameters of the call around the
-;; caret above it, the one being typed in bold, every overload on a line
+;; Cmd-Shift-P asks the language server for type info at point.
+;; In an empty argument slot it shows the parameters of the call above
+;; the caret, the one being typed in bold, every overload on a line
 ;; of its own and those that do not match dimmed.  It also opens by itself
 ;; after typing "(" or ",", and stays while the caret is inside the call,
 ;; following it from argument to argument, as in IntelliJ.
@@ -202,7 +202,28 @@ for, when an argument was just started, or to follow the shown call."
                            (setq my/parameter-info--asked nil)
                            (message "No parameters to show here"))))))
 
-(keymap-global-set "s-P" #'my/parameter-info)
+(defun my/type-info ()
+  "Show hover information at point, or parameters in an empty argument slot."
+  (interactive)
+  (unless (lsp-bridge-has-lsp-server-p)
+    (user-error "No language server for this buffer"))
+  (let ((symbol (bounds-of-thing-at-point 'symbol)))
+    (if (and (not (use-region-p)) (not symbol)
+             (eq (char-after (or (my/parameter-info--open) (point-max))) ?\()
+             (save-excursion
+               (skip-chars-backward " \t\n")
+               (memq (char-before) '(?\( ?,))))
+        (my/parameter-info)
+      (my/parameter-info-hide)
+      (setq my/parameter-info--asked nil
+            my/parameter-info--typed nil)
+      (save-excursion
+        ;; Hover inside the identifier even when point is just past its end.
+        (when (and (not (region-active-p)) symbol (= (point) (cdr symbol)))
+          (backward-char))
+        (lsp-bridge-popup-documentation)))))
+
+(keymap-global-set "s-P" #'my/type-info)
 
 ;;;; Inlay hints
 

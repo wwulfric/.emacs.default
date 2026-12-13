@@ -143,9 +143,6 @@
 (add-to-list 'auto-mode-alist '("\\.ts\\'" . typescript-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode))
 
-;; (add-hook 'markdown-mode-hook #'(lambda () (treesit-parser-create 'markdown)))
-(add-hook 'markdown-ts-mode-hook #'(lambda () (treesit-parser-create 'markdown)))
-
 (add-hook 'web-mode-hook #'(lambda ()
                              (let ((file-name (buffer-file-name)))
                                (when file-name

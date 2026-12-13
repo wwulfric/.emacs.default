@@ -182,10 +182,7 @@ The title bar names the project and its branch (init-frame-title.el)."
                      (list (when (and buffer-file-name (buffer-modified-p)) "●")
                            (when (buffer-narrowed-p) "Narrowed")
                            (when defining-kbd-macro "Recording")
-                           (when current-input-method current-input-method-title)
-                           (when (bound-and-true-p my/writing-layout-mode) "Reading")
-                           (when (bound-and-true-p my/writing-numbering-mode)
-                             "Numbering")))))
+                           (when current-input-method current-input-method-title)))))
     (when flags
       (propertize (string-join flags " · ") 'face 'my/status-muted))))
 

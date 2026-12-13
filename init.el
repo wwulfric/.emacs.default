@@ -61,7 +61,7 @@
 (require 'init-treesit)
 ;; M-<up> and M-<down> grow and shrink the selection by syntax.
 (require 'init-extend-selection)
-(require 'init-writing)
+(require 'init-markdown)
 ;; Rime is disabled by default; load init-emacs-rime manually to opt in.
 ;; Ink owns face styling; component configs own layout and interaction.
 (add-to-list 'custom-theme-load-path (expand-file-name "ui" emacs-root-dir))
@@ -86,6 +86,7 @@
 (require 'init-tool-islands)
 ;; IntelliJ's Git tools on top of Magit: Commit tool window, change markers.
 (require 'init-git)
+(require 'init-ai)
 (require 'init-hideshow)
 (require 'init-navigation)
 ;; S-s-e lists the places visited and changed lately.

@@ -19,6 +19,7 @@
 ;; this configuration answers with its sidebar, islands, palette and status bar.
 
 (declare-function my/sidebar-status-line "init-sidebar" ())
+(declare-function my/islands--status "init-islands" (format))
 (declare-function my/keys-remember "init-keys" (symbol))
 (declare-function my/sidebar-width "init-sidebar" ())
 (declare-function my/sidebar-hide "init-sidebar" (&optional frame))
@@ -29,6 +30,8 @@
 (defvar palette-islands-placement)
 (defvar palette-islands-anchor)
 (defvar my/status-right-functions)
+(defvar my/islands-mode)
+(defvar my/ui-mode-line-pixels)
 
 (defun my/git-palette-below (anchor read)
   "Call READ with the minibuffer panel dropped down from ANCHOR."
@@ -40,7 +43,18 @@
   "Return the project the frame's sidebar shows, or nil."
   (frame-parameter nil 'my/sidebar-directory))
 
+(defun my/git-message-footer (format)
+  "Return commit message footer FORMAT inside the islands' bottom corners.
+The footer holds buttons and sets its own height, so ignore
+`my/ui-mode-line-pixels' (which shrinks empty status edges)."
+  (if (and (bound-and-true-p my/islands-mode) (fboundp 'my/islands--status))
+      (let ((my/ui-mode-line-pixels nil))
+        (my/islands--status format))
+    format))
+
 (setq git-islands-mode-line-format '(:eval (my/sidebar-status-line))
+      git-islands-message-layout 'footer
+      git-islands-message-footer-function #'my/git-message-footer
       git-islands-with-anchor-function #'my/git-palette-below
       git-islands-fallback-directory-function #'my/git-sidebar-directory
       git-islands-side-window-width #'my/sidebar-width)

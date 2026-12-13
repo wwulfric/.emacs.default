@@ -38,6 +38,19 @@
   "Prose heading font; use a real medium weight when the family provides it."
   :group 'faces)
 
+(defface my-writing-heading-1 '((t (:inherit bold)))
+  "First-level prose heading." :group 'faces)
+(defface my-writing-heading-2 '((t (:inherit bold)))
+  "Second-level prose heading." :group 'faces)
+(defface my-writing-heading-3 '((t (:inherit bold)))
+  "Lower-level prose heading." :group 'faces)
+(defface my-writing-code-block '((t (:inherit fixed-pitch)))
+  "Fixed-pitch prose code block." :group 'faces)
+(defface my-writing-inline-code '((t (:inherit fixed-pitch)))
+  "Fixed-pitch inline code." :group 'faces)
+(defface my-writing-path '((t (:inherit (fixed-pitch link))))
+  "A literal path or URL in prose." :group 'faces)
+
 (defun my/typography-first-family (candidates available)
   "Return the first of CANDIDATES present in AVAILABLE font families."
   (seq-find (lambda (family) (member family available)) candidates))

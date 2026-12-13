@@ -27,8 +27,8 @@ Any change to a window's size, fringes or margins while the editor
 scrolls by pixels (`pixel-scroll-precision-mode`) resets the scroll
 offset, and the view jumps back.  Several parts of this configuration
 write the layout from hooks: the status bar sets the echo area's height,
-Git Islands sets its panes' widths, `frame-setting.el` and
-`init-islands.el` set fringes, and `init-writing.el` sets margins.  If one
+Git Islands sets its panes' widths, and `frame-setting.el` and
+`init-islands.el` set fringes.  If one
 of these writes does not settle, it repeats on every redisplay, and
 scrolling stutters.  Twice already this has been a target one pixel off
 what Emacs would allow.

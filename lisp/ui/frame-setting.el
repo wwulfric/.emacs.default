@@ -358,10 +358,6 @@ package-owned local mode lines by changing only the default format."
                             (when defining-kbd-macro "Recording")
                             (when (and active current-input-method)
                               current-input-method-title))))
-         (writing (and active (>= width 65)
-                       (delq nil
-                             (list (when (bound-and-true-p my/writing-layout-mode) "Reading")
-                                   (when (bound-and-true-p my/writing-numbering-mode) "Numbering")))))
          (position (and active
                         (format "%s  %d%%"
                                 (format-mode-line "%l:%c")
@@ -374,7 +370,7 @@ package-owned local mode lines by changing only the default format."
          (identity (when (not tabbed)
                      (truncate-string-to-width (buffer-name) (max 5 (/ width 3)) nil nil "…")))
          (name (when (>= width 55) (format-mode-line mode-name)))
-         (left (string-join (append (delq nil (list identity name)) flags writing) " · "))
+         (left (string-join (append (delq nil (list identity name)) flags) " · "))
          (room (max 0 (- width 3
                          (* 2 (ceiling my/ui-status-padding (frame-char-width)))
                          (string-width right))))

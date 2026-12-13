@@ -219,8 +219,6 @@
                               :height 1.06 :overline nil))))
    `(my-writing-heading-3 ((t (:inherit my-writing-heading-font :foreground ,fg
                               :height 1.0 :overline nil))))
-   `(my-writing-heading-marker ((t (:inherit fixed-pitch :foreground ,muted
-                                   :weight normal :slant normal :overline nil))))
    `(my-writing-code-block ((t (:inherit fixed-pitch :foreground ,fg :background ,surface :extend t))))
    `(my-writing-inline-code ((t (:inherit fixed-pitch :foreground ,string))))
    `(my-writing-path ((t (:inherit fixed-pitch :foreground ,accent :underline t))))

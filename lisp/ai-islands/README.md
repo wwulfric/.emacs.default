@@ -36,6 +36,18 @@ gateway.example.com login apikey password YOUR_GATEWAY_KEY`), or set
 `AI_ISLANDS_API_KEY` in Emacs's environment for the custom service.
 Changes apply to the next request.
 
+To read your gateway token from 1Password when an action runs, copy the
+token field's **Copy Secret Reference** in 1Password and set it in Emacs:
+
+```elisp
+(setq ai-islands-openai-token-reference "op://Personal/Emacs Gateway/token")
+```
+
+Each request runs `op read` asynchronously on the local machine. The reference
+takes precedence over the environment and auth-source. Set it to `nil` to
+restore the usual lookup. The running Emacs must find `op` in its executable
+path and the CLI must have access to the field.
+
 For example, to send only command searches to a local Chat Completions server:
 
 ```elisp

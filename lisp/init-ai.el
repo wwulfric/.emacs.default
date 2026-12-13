@@ -3,6 +3,9 @@
 ;;; Code:
 (require 'palette-islands-search)
 
+;; Per-machine endpoint, model and 1Password field reference.
+(load (expand-file-name "var/ai-islands-config.el" user-emacs-directory) t t)
+
 (autoload 'ai-islands-palette-search "ai-islands-palette" nil t)
 (autoload 'ai-islands-palette-switch-from-commands "ai-islands-palette" nil t)
 (autoload 'ai-islands-git-generate "ai-islands-git" nil t)

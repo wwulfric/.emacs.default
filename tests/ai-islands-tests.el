@@ -45,6 +45,62 @@
           (should (eq (plist-get result :status) 'error))
         (should (equal result (cadr case)))))))
 
+(defvar ai-islands-openai-token-reference)
+(defvar ai-islands-openai-base-url)
+
+(ert-deftest ai-islands-1password-reads-on-demand-and-cancels-either-stage ()
+  (skip-unless (require 'llm-openai nil t))
+  (require 'ai-islands-llm)
+  (let* ((dir (make-temp-file "ai-islands-op-" t))
+         (op (expand-file-name "op" dir))
+         (exec-path (cons dir exec-path))
+         (ai-islands-openai-base-url "https://gateway.invalid/v1")
+         (ref "op://Test Vault/Gateway/key")
+         (ai-islands-openai-token-reference ref)
+         (ai-islands-task-profiles nil)
+         result model-calls model-cancelled)
+    (unwind-protect
+        (progn
+          (with-temp-file op
+            (insert "#!/bin/sh\n"
+                    "[ \"$1\" = read ] && [ \"$2\" = --no-newline ] || exit 2\n"
+                    "case \"$3\" in\n"
+                    "'op://Test Vault/Gateway/key') printf fixture-key;;\n"
+                    "'op://Test/Wait/key') exec sleep 5;;\n"
+                    "*) echo private-diagnostic >&2; exit 1;;\nesac\n"))
+          (set-file-modes op #o700)
+          (cl-letf (((symbol-function 'llm-chat-async)
+                     (lambda (provider _prompt _ok _error)
+                       (should (equal (cdr (assoc "Authorization" (llm-provider-headers provider)))
+                                      "Bearer fixture-key"))
+                       (push t model-calls)
+                       'fake-handle))
+                    ((symbol-function 'llm-cancel-request)
+                     (lambda (handle) (setq model-cancelled handle))))
+            (cl-labels ((request ()
+                          (setq result nil)
+                          (ai-islands-generate :input "fixture" :instruction "test"
+                                               :on-finish (lambda (res) (setq result res)))))
+              (let ((ai-islands-openai-token-reference "op://Test/Wait/key"))
+                (ai-islands-cancel (request))
+                (ai-islands-test--wait (lambda () result))
+                (should (eq (plist-get result :status) 'cancelled))
+                (should-not model-calls))
+              (let ((ai-islands-openai-token-reference "op://Test/Missing/key"))
+                (request)
+                (ai-islands-test--wait (lambda () result))
+                (should (eq (plist-get result :status) 'error))
+                (should-not (string-match-p "private-diagnostic" (plist-get result :message)))
+                (should-not model-calls))
+              (let ((req (request)))
+                (should-not model-calls)
+                (ai-islands-test--wait (lambda () model-calls))
+                (ai-islands-cancel req)
+                (ai-islands-test--wait (lambda () result))
+                (should (eq model-cancelled 'fake-handle))
+                (should (eq (plist-get result :status) 'cancelled))))))
+      (delete-directory dir t))))
+
 (defmacro ai-islands-test--with-repo (&rest body)
   (declare (indent 0))
   `(let ((root (file-name-as-directory (make-temp-file "islands-git-" t))))

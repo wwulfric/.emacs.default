@@ -3,7 +3,12 @@
 ;;; Code:
 (require 'palette-islands-search)
 
-;; Per-machine endpoint, model and 1Password field reference.
+(setq ai-islands-openai-base-url "https://api.openai.com/v1"
+      ai-islands-openai-model "gpt-6.2-sol"
+      ai-islands-openai-reasoning-effort "medium"
+      ai-islands-openai-token-reference (getenv "AI_ISLANDS_TOKEN_REF"))
+
+;; Optional machine-specific overrides.
 (load (expand-file-name "var/ai-islands-config.el" user-emacs-directory) t t)
 
 (autoload 'ai-islands-palette-search "ai-islands-palette" nil t)

@@ -86,7 +86,6 @@
 (require 'init-tool-islands)
 ;; IntelliJ's Git tools on top of Magit: Commit tool window, change markers.
 (require 'init-git)
-(require 'init-ai)
 (require 'init-hideshow)
 (require 'init-navigation)
 ;; S-s-e lists the places visited and changed lately.
@@ -98,7 +97,11 @@
 (require 'exec-path-from-shell)
 ;; .zprofile supplies tool paths; skip interactive shell plugins in .zshrc.
 (setq exec-path-from-shell-arguments '("-l"))
-(dolist (var '("SSH_AUTH_SOCK" "SSH_AGENT_PID" "GPG_AGENT_INFO" "LANG" "LC_CTYPE" "NIX_SSL_CERT_FILE" "NIX_PATH"))
+(dolist (var '("AI_ISLANDS_TOKEN_REF" "SSH_AUTH_SOCK" "SSH_AGENT_PID" "GPG_AGENT_INFO" "LANG" "LC_CTYPE" "NIX_SSL_CERT_FILE" "NIX_PATH"))
   (add-to-list 'exec-path-from-shell-variables var))
-(when (memq window-system '(mac ns x))
+(cond
+ ((or (eq system-type 'darwin) (memq window-system '(mac ns x)))
   (exec-path-from-shell-initialize))
+ ((and (daemonp) (not (getenv "AI_ISLANDS_TOKEN_REF")))
+  (exec-path-from-shell-copy-env "AI_ISLANDS_TOKEN_REF")))
+(require 'init-ai)

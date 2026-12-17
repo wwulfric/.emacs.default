@@ -321,7 +321,9 @@ does there instead of running."
 
 (defun my/keys-promote ()
   "Name the key of a command just run by a click, as Key Promoter does."
-  (my/keys--promote this-command (this-command-keys-vector)))
+  ;; Wheel events arrive at touchpad frequency and need no shortcut lookup.
+  (unless (memq this-command '(pixel-scroll-precision mwheel-scroll my/sidebar-scroll))
+    (my/keys--promote this-command (this-command-keys-vector))))
 
 (add-hook 'post-command-hook #'my/keys-promote)
 

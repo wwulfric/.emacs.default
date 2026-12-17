@@ -227,6 +227,28 @@ for, when an argument was just started, or to follow the shown call."
 
 ;;;; Inlay hints
 
+(defun my/inlay-hints--wrap-text (text)
+  "Keep word wrapping from starting a display row inside a hint."
+  ;; An overlay string shares one buffer position.  If Emacs 31 wraps
+  ;; at a space inside it, pixel scrolling can keep finding that same
+  ;; position as the previous row and signal beginning-of-buffer.
+  (if (and word-wrap (string-search " " text))
+      ;; Promote ASCII labels to multibyte without losing face or cursor.
+      (subst-char-in-string ?\s ?\u00a0 (concat (string-to-multibyte "") text))
+    text))
+
+(advice-add 'lsp-bridge-inlay-hint--face-text :filter-return #'my/inlay-hints--wrap-text)
+
+(defun my/inlay-hints--check-window-p ()
+  "Allow the first hint request, then skip viewport checks during scrolling."
+  ;; lsp-bridge asks for the entire buffer.  Edits and retries already
+  ;; request fresh hints independently of the visible region.
+  (or (null lsp-bridge-inlay-hint-last-update-pos)
+      (not (memq this-command '(pixel-scroll-precision mwheel-scroll)))))
+
+(advice-add 'lsp-bridge-inlay-hint-monitor-window-scroll
+            :before-while #'my/inlay-hints--check-window-p)
+
 (defun my/inlay-hints-toggle ()
   "Turn the language server's inlay hints on or off."
   (interactive)

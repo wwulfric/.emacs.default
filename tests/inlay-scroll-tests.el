@@ -1,0 +1,50 @@
+;;; inlay-scroll-tests.el --- Pixel scrolling with inlay hints -*- lexical-binding: t; -*-
+
+(require 'ert)
+(require 'cl-lib)
+(require 'init-keys)
+(require 'init-parameter-info)
+
+(ert-deftest my/inlay-hints-wrap-outside-the-label ()
+  (let ((word-wrap t))
+    (dolist (label '(" : Foo | Bar" " : 类型 | null" "arg: "))
+      (let* ((input (propertize label 'cursor 1))
+             (hint (lsp-bridge-inlay-hint--face-text input)))
+        (should (multibyte-string-p hint))
+        (should-not (string-search " " hint))
+        (should (equal (subst-char-in-string ?\u00a0 ?\s hint) label))
+        (should (equal input label))
+        (dotimes (i (length hint))
+          (should (eq (get-text-property i 'cursor hint) 1))
+          (should (equal (get-text-property i 'face hint)
+                         (get-text-property i 'face input))))))))
+
+(ert-deftest my/inlay-hints-skip-repeated-wheel-requests ()
+  (with-temp-buffer
+    (let ((lsp-bridge-enable-inlay-hint t)
+          (this-command 'pixel-scroll-precision)
+          (checks 0) (requests 0))
+      (cl-letf (((symbol-function 'window-end) (lambda (&rest _) (cl-incf checks)))
+                ((symbol-function 'lsp-bridge-inlay-hint) (lambda () (cl-incf requests))))
+        (lsp-bridge-inlay-hint-monitor-window-scroll)
+        (should (= requests 1))
+        (dolist (this-command '(pixel-scroll-precision mwheel-scroll))
+          (dotimes (_ 10) (lsp-bridge-inlay-hint-monitor-window-scroll)))
+        (should (= checks requests 1))
+        ;; Changes use the direct request path, even during scrolling.
+        (lsp-bridge-inlay-hint-try-send-request)
+        (should (= requests 2))
+        (let ((this-command 'next-line))
+          (lsp-bridge-inlay-hint-monitor-window-scroll))
+        (should (= checks 2))
+        (should (= requests 3))))))
+
+(ert-deftest my/keys-scroll-skips-shortcut-lookup ()
+  (let ((promoted nil))
+    (cl-letf (((symbol-function 'my/keys--promote)
+               (lambda (command _) (push command promoted))))
+      (dolist (this-command '(pixel-scroll-precision mwheel-scroll my/sidebar-scroll mouse-set-point))
+        (my/keys-promote))
+      (should (equal promoted '(mouse-set-point))))))
+
+;;; inlay-scroll-tests.el ends here

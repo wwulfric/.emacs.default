@@ -3,6 +3,8 @@
 ;;; Code:
 (require 'palette-islands-search)
 
+(setq llm-warn-on-nonfree nil)
+
 (setq ai-islands-openai-base-url "https://api.openai.com/v1"
       ai-islands-openai-model "gpt-6.2-sol"
       ai-islands-openai-reasoning-effort "medium"

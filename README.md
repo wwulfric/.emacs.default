@@ -19,6 +19,22 @@ minibuffer 面板、Islands 卡片布局，以及来自 [git-islands](https://gi
 - **Sticky Lines**：滚动时，窗口顶部钉住当前所在的 class、函数和代码块的第一行，点击可跳过去。
   `M-x my/sticky-lines-mode` 可以关掉。
 
+## Markdown 阅读与编辑
+
+普通 `markdown-ts-mode` 文档自动开启 [markdown-ts-prose-mode](https://github.com/wwulfric/markdown-ts-prose)。
+用 `C-c C-x m` 在排版视图与源码之间切换。
+
+正文、表格和代码块共用居中的内容区。每个编辑窗口独立计算宽度，默认正文
+上限约 800px，窗口达到 1400px 和 1800px 时分别增至约 964px 和 1140px。
+边距按整列取整，窄分屏会收起额外留白。设置 `markdown-ts-prose-width` 可以
+指定固定的正文宽度，默认值 `nil` 采用上述自适应布局。
+
+- 光标进入强调或行内代码时显示标记。在链接上按 `C-c C-l` 编辑地址。
+- 图形窗口中，规则表格按实际字宽排版。用上下键逐行浏览，按回车或 Tab
+  展开整张表，再用 Tab 移到下一格。离开表格后恢复排版。列数不齐、嵌套
+  或窗口太窄时保留原表格。
+- 开启 Sticky Lines 时，窗口顶部显示当前的一、二级标题。
+
 ## Python 语言服务
 
 使用 Zuban 提供补全、定义跳转、引用与类型诊断，Ruff 提供 lint、格式化和修复。
@@ -42,8 +58,9 @@ Zuban 0.10.1 会把 lsp-bridge 启动时发送的空
 
 ## 维护与测试
 
-个人配置在 `lisp/init-*.el`、`lisp/ui/` 和 `lisp/git/`；独立包通过
-Git submodule 管理，各包的测试保留在包内。
+个人配置在 `lisp/init-*.el`、`lisp/ui/` 和 `lisp/git/`。独立包通过
+Git submodule 管理，各包的测试保留在包内。已有配置切换到新版 Markdown 排版时，
+运行 `git submodule update --init -- lisp/markdown-ts-prose` 拉取对应版本。
 
 运行配置层的回归测试（需要本机 Emacs 和已检出的子模块）：
 

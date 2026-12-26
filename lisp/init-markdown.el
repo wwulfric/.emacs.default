@@ -1,22 +1,22 @@
 ;;; init-markdown.el --- Markdown reading and editing -*- lexical-binding: t; -*-
 
+(autoload 'markdown-ts-prose-mode "markdown-ts-prose" nil t)
+
 (defun my/markdown-setup ()
-  "Use prose typography and reveal Markdown source at point."
-  ;; Documentation popups use hidden Markdown buffers.
-  (unless (string-prefix-p " " (buffer-name))
-    (variable-pitch-mode 1)
-    (visual-line-mode 1)
-    (setq-local line-spacing 0.12
-                word-wrap-by-category t)
-    (unless (buffer-base-buffer)
-      (require 'expui-icons)
-      (require 'markdown-ts-appear)
-      (setq-local markdown-ts-appear-link-icon (expui-icons-icon "ide/externalLink")
-                  markdown-ts-appear-wikilink-icon (expui-icons-icon "actions/addLink")
-                  markdown-ts-appear-image-icon (expui-icons-icon "image"))
-      (markdown-ts-appear-mode 1))))
+  "Leave hidden documentation popups and embedded code buffers alone."
+  (when (and (eq major-mode 'markdown-ts-mode)
+             (not (string-prefix-p " " (buffer-name)))
+             (not (buffer-base-buffer))
+             (treesit-parser-list nil 'markdown))
+    (markdown-ts-prose-mode 1)))
 
 (add-hook 'markdown-ts-mode-hook #'my/markdown-setup)
+
+(with-eval-after-load 'markdown-ts-mode
+  (keymap-set markdown-ts-mode-map "C-c C-x m" #'markdown-ts-prose-mode))
+
+(with-eval-after-load 'markdown-ts-prose
+  (keymap-set markdown-ts-prose-mode-map "C-c C-l" #'markdown-ts-prose-edit-link))
 
 (provide 'init-markdown)
 ;;; init-markdown.el ends here

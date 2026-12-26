@@ -57,6 +57,12 @@
   (let ((type (treesit-node-type node)))
     (or (string-match-p my/sticky-lines-node-regexp type)
         (pcase (treesit-node-language node)
+          ('markdown
+           (and (equal type "section")
+                (when-let* ((heading (treesit-node-child node 0 t))
+                            (marker (treesit-node-child heading 0 t)))
+                  (or (equal (treesit-node-type heading) "setext_heading")
+                      (member (treesit-node-type marker) '("atx_h1_marker" "atx_h2_marker"))))))
           ('go (equal type "func_literal"))
           ('elisp
            (pcase type
@@ -104,7 +110,8 @@ Each is the start of its pinned line, outermost first."
     (let (starts)
       (if (and (fboundp 'treesit-parser-list) (treesit-parser-list))
           (let ((node (ignore-errors
-                        (treesit-node-at (max position (progn (back-to-indentation) (point)))))))
+                        (treesit-node-at (max position (progn (back-to-indentation) (point)))
+                                         (when (bound-and-true-p markdown-ts-prose-mode) 'markdown)))))
             (while node
               (when (and (< (treesit-node-start node) position)
                          (my/sticky-lines--scope-node-p node))
@@ -247,6 +254,8 @@ Each is the start of its pinned line, outermost first."
                 number
                 (propertize " " 'display `(space :width (,column)) 'face face))))))
 
+(declare-function markdown-ts-prose-heading-text "markdown-ts-prose")
+
 (defun my/sticky-lines--text (window starts)
   "Return the pinned lines of WINDOW starting at STARTS, as text."
   (with-current-buffer (window-buffer window)
@@ -255,7 +264,9 @@ Each is the start of its pinned line, outermost first."
        (save-excursion
          (goto-char start)
          (font-lock-ensure start (pos-eol))
-         (let ((code (buffer-substring start (pos-eol))))
+         (let ((code (if (bound-and-true-p markdown-ts-prose-mode)
+                         (propertize (markdown-ts-prose-heading-text) 'face 'my-writing-heading-font)
+                       (buffer-substring start (pos-eol)))))
            (remove-list-of-text-properties
             0 (length code)
             '(display invisible keymap local-map mouse-face help-echo wrap-prefix
@@ -321,7 +332,7 @@ Each is the start of its pinned line, outermost first."
        (not (frame-parent (window-frame window)))
        (not (window-parameter window 'window-side))
        (with-current-buffer (window-buffer window)
-         (and (derived-mode-p 'prog-mode)
+         (and (or (derived-mode-p 'prog-mode) (bound-and-true-p markdown-ts-prose-mode))
               (not (buffer-local-value 'my/sticky-lines--source (current-buffer)))))
        (> (window-body-height window) (* 2 my/sticky-lines-max))))
 
@@ -401,9 +412,18 @@ Each is the start of its pinned line, outermost first."
 
 (defun my/sticky-lines--changed (&rest _)
   "Update the pinned lines of the windows showing this buffer, soon."
-  (when (and (derived-mode-p 'prog-mode) (not my/sticky-lines--source))
+  (when (and (or (derived-mode-p 'prog-mode) (bound-and-true-p markdown-ts-prose-mode))
+             (not my/sticky-lines--source))
     (dolist (window (get-buffer-window-list nil nil t))
       (my/sticky-lines--schedule window 0.2))))
+
+(defun my/sticky-lines--prose-toggle ()
+  "Refresh or release pinned headings when the document view changes."
+  (when (bound-and-true-p my/sticky-lines-mode)
+    (dolist (window (get-buffer-window-list nil nil t))
+      (my/sticky-lines--schedule window))))
+
+(add-hook 'markdown-ts-prose-mode-hook #'my/sticky-lines--prose-toggle)
 
 ;;;; Mouse
 

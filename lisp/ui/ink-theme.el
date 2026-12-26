@@ -272,6 +272,26 @@
    '(markdown-link-face ((t (:inherit link))))
    '(markdown-url-face ((t (:inherit my-writing-path))))
    '(markdown-plain-url-face ((t (:inherit my-writing-path))))
+   ;; Document hierarchy and code share the existing prose and editor fonts.
+   '(markdown-ts-heading-1 ((t (:inherit my-writing-heading-font :height 1.48 :foreground "#16202A"))))
+   '(markdown-ts-heading-2 ((t (:inherit my-writing-heading-font :height 1.24 :foreground "#1F3044"))))
+   '(markdown-ts-heading-3 ((t (:inherit my-writing-heading-font :height 1.10 :foreground "#334155"))))
+   '(markdown-ts-heading-4 ((t (:inherit markdown-ts-heading-3 :height 1.0))))
+   '(markdown-ts-heading-5 ((t (:inherit markdown-ts-heading-4))))
+   '(markdown-ts-heading-6 ((t (:inherit markdown-ts-heading-4))))
+   `(markdown-ts-list-marker ((t (:foreground ,comment))))
+   `(markdown-ts-block-quote ((t (:foreground ,comment))))
+   '(markdown-ts-prose-quote-bar ((t (:background "#CBD5E1"))))
+   '(markdown-ts-code-span ((t (:inherit fixed-pitch :height 0.90 :background "#F1F4F8"
+                                :foreground "#23405C" :box (:line-width -1 :color "#E2E8F0")))))
+   '(markdown-ts-table ((t (:inherit fixed-pitch))))
+   '(markdown-ts-prose-table-header ((t (:inherit variable-pitch :weight semi-bold
+                                      :foreground "#2C3A4B" :background "#F2F5F9"))))
+   '(markdown-ts-prose-table-rule ((t (:underline (:color "#DFE5EC" :position t)))))
+   '(markdown-ts-prose-table-code ((t (:inherit fixed-pitch :height 0.90 :foreground "#33465A"))))
+   '(markdown-ts-code-block ((t (:inherit fixed-pitch :height 0.92 :background "#F6F8FA" :extend t))))
+   '(markdown-ts-code-block-markup-hidden ((t (:inherit markdown-ts-code-block))))
+   '(markdown-ts-prose-fence ((t (:inherit fixed-pitch :foreground "#60748B" :background "#F6F8FA"))))
    ;; Diffs and diagnostics should remain recognizable without vivid chrome.
    ;; Fringe markers use only the existing 3 px bar, without diff block fills.
    '(diff-hl-insert ((t (:inherit fringe :foreground "#8FBE8A"))))

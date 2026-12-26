@@ -100,6 +100,6 @@
 [submodule "lisp/multiple-cursors"]
 	path = lisp/multiple-cursors
 	url = https://github.com/magnars/multiple-cursors.el.git
-[submodule "lisp/markdown-ts-appear"]
-	path = lisp/markdown-ts-appear
-	url = https://github.com/Thysrael/markdown-ts-appear.git
+[submodule "lisp/markdown-ts-prose"]
+	path = lisp/markdown-ts-prose
+	url = https://github.com/wwulfric/markdown-ts-prose.git

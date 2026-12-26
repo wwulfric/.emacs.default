@@ -19,6 +19,8 @@
 ;;
 ;; The result is written to the file once the replay ends, a few seconds
 ;; later: :jumps should be 0, and :writes should name no layout writer.
+;; Away from the buffer limits, :moved should equal :events, and
+;; :reversed should be zero.
 ;; The window's view is restored afterwards.
 
 ;;; Code:
@@ -56,9 +58,19 @@
 
 (defun scroll-replay--after-command ()
   "Record the view a scroll command left."
-  (when (memq this-command '(pixel-scroll-precision mwheel-scroll))
-    (plist-put scroll-replay--state :after
-               (scroll-replay--snapshot (plist-get scroll-replay--state :window)))))
+  (when-let* (((memq this-command '(pixel-scroll-precision mwheel-scroll)))
+              (state scroll-replay--state)
+              (before (plist-get state :before)))
+    (let* ((after (scroll-replay--snapshot (plist-get state :window)))
+           (delta (if (= (car after) (car before))
+                      (- (cadr after) (cadr before))
+                    (- (car after) (car before)))))
+      (unless (zerop delta)
+        (cl-incf (plist-get state :moved))
+        (when (> (* delta (plist-get state :delta)) 0)
+          (cl-incf (plist-get state :reversed))))
+      (plist-put state :after after)
+      (plist-put state :before nil))))
 
 (defun scroll-replay--step ()
   "Compare the view with the last command's, then send the next event."
@@ -73,6 +85,8 @@
     (if (>= (plist-get state :sent) (plist-get state :events))
         (scroll-replay--finish)
       (plist-put state :sent (1+ (plist-get state :sent)))
+      (plist-put state :before now)
+      (plist-put state :after nil)
       (setq unread-command-events
             (append unread-command-events
                     `((,(if (< (plist-get state :delta) 0) 'wheel-down 'wheel-up)
@@ -99,6 +113,8 @@
     (with-temp-file (plist-get state :out)
       (let ((print-length nil) (print-level nil))
         (prin1 (list :events (plist-get state :sent)
+                     :moved (plist-get state :moved)
+                     :reversed (plist-get state :reversed)
                      :jumps (length (plist-get state :jumps))
                      :writes (plist-get state :writes)
                      :first-jumps (seq-take (reverse (plist-get state :jumps)) 10))
@@ -116,13 +132,14 @@ INTERVAL seconds."
   (setq scroll-replay--state
         (list :window window :out (expand-file-name out)
               :events events :delta delta :interval interval
-              :sent 0 :after nil :jumps nil :writes nil
+              :sent 0 :before nil :after nil :moved 0 :reversed 0 :jumps nil :writes nil
               :saved (cons (window-start window) (window-point window))))
   (with-selected-window window
-    (save-excursion
-      (goto-char (window-start window))
-      (forward-line from)
-      (set-window-start window (point) t))
+    ;; Leaving point at the old position can recenter back to the buffer
+    ;; start before the first event, making an entire upward replay a no-op.
+    (goto-char (window-start window))
+    (forward-line from)
+    (set-window-start window (point))
     (set-window-vscroll window 0 t))
   (select-window window)
   (dolist (function scroll-replay-writers)

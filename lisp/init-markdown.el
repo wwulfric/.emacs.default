@@ -1,5 +1,9 @@
 ;;; init-markdown.el --- Markdown reading and editing -*- lexical-binding: t; -*-
 
+(defvar markdown-ts-mode-map)
+(defvar markdown-ts-prose-mode-map)
+(declare-function markdown-ts-prose-edit-link "markdown-ts-prose")
+
 (autoload 'markdown-ts-prose-mode "markdown-ts-prose" nil t)
 
 (defun my/markdown-setup ()

@@ -132,11 +132,11 @@ The footer holds buttons and sets its own height, so ignore
 (require 'diff-hl-show-hunk)
 (require 'diff-hl-show-hunk-inline)
 (require 'diff-hl-show-hunk-posframe)
+(require 'git-hunk)
 ;; The shortcut reference (init-keys.el) lists only the keys added below.
 (my/keys-remember 'diff-hl-mode-map)
 
-;; The hunk popup's buffers are internal: a leading space keeps them out of
-;; the editor's tabs, where diff-hl's buffer switching would leave them.
+;; Keep both internal buffers out of the editor's tabs.
 (setq diff-hl-show-hunk-buffer-name " *diff-hl-show-hunk*"
       diff-hl-show-hunk-diff-buffer-name " *diff-hl-show-hunk-diff*"
       diff-hl-show-hunk-posframe-internal-border-width 1)

@@ -16,6 +16,7 @@
 (require 'git-islands-test-helpers)
 (require 'git-sidebar)
 (require 'git-hunk)
+(require 'git-hunk-popup)
 
 ;;;; Sidebar colors
 
@@ -84,20 +85,72 @@
       (save-excursion (search-forward "End") (replace-match "Last"))
       (narrow-to-region (line-beginning-position) (point-max))
       (let* ((before (list (point-min) (point) (point-max)))
-             (diff-hl-show-hunk-function #'diff-hl-show-hunk-posframe)
              (result (diff-hl-show-hunk-buffer)))
         (should (equal before (list (point-min) (point) (point-max))))
         (should (= (cadr result) 2))
         (should (equal diff-hl-show-hunk--original-content "## Request"))
         (with-current-buffer (car result)
-          (should header-line-format)
-          (should (= 3 (alist-get 'height diff-hl-show-hunk-posframe-parameters)))
           (should (equal (buffer-string) "-## Request\n+## 请求关键字段\n"))))
       ;; The last hunk must stop before "Diff finished".
       (search-forward "Last")
       (with-current-buffer (car (diff-hl-show-hunk-buffer))
         (should (equal (buffer-string) "-End\n+Last\n"))
         (should (equal diff-hl-show-hunk--original-content "End"))))))
+
+(ert-deftest my/git-hunk-popup-preserves-patch-and-styles-wrapped-lines ()
+  (with-temp-buffer
+    (let ((patch "-removed\n+added\n+\n\\ No newline at end of file\n"))
+      (insert patch)
+      (diff-mode)
+      (read-only-mode 1)
+      (goto-char (point-min))
+      (forward-line 1)
+      (let ((pos (point)))
+        ;; Batch frames report one pixel per column.  Use a GUI cell width.
+        (cl-letf (((symbol-function 'frame-char-width) (lambda (&optional _) 11)))
+          (should (= 54 (my/diff-hl--style 96 42))))
+        (should (= (point) pos)))
+      (should (equal (buffer-substring-no-properties (point-min) (point-max)) patch))
+      (should buffer-read-only)
+      (should word-wrap-by-category)
+      (should (string-match-p "Line 42.*[+]2.*−1" header-line-format))
+      (should (eq (key-binding "r") 'diff-hl-show-hunk-revert-hunk))
+      (goto-char (point-min))
+      (dolist (face '(diff-removed diff-added diff-added))
+        (should (eq (plist-get (get-text-property (point) 'face) :inherit) face))
+        (should (equal (get-text-property (point) 'display) ""))
+        (should (equal (get-text-property (point) 'line-prefix)
+                       (if (eq face 'diff-added) " +  " " −  ")))
+        (should (eq (get-text-property 0 'face (get-text-property (point) 'wrap-prefix))
+                    face))
+        (forward-line 1))
+      (should (eq (get-text-property (point) 'face) 'shadow)))))
+
+(ert-deftest my/git-hunk-popup-buttons-act-only-on-release ()
+  (let* ((buttons (my/diff-hl--buttons
+                   '(("vcs/revert" diff-hl-show-hunk-revert-hunk "Revert"))))
+         (map (get-text-property 0 'local-map buttons))
+         (calls 0))
+    (cl-letf (((symbol-function 'diff-hl-show-hunk-revert-hunk)
+               (lambda () (interactive) (cl-incf calls))))
+      (dolist (event '([header-line down-mouse-1] [header-line drag-mouse-1]
+                       [header-line down-mouse-1]))
+        (call-interactively (lookup-key map event))
+        (should (zerop calls)))
+      (call-interactively (lookup-key map [header-line mouse-1]))
+      (should (= calls 1)))))
+
+(ert-deftest my/git-hunk-popup-narrow-header-keeps-close ()
+  (let ((header (my/diff-hl--toolbar 1 42 2 1)))
+    (should-not (string-match-p "Line 42" header))
+    (should (text-property-any 0 (length header) 'pointer 'hand header))
+    (should (equal (get-text-property (- (length header) 2) 'help-echo header) "Close (q)"))))
+
+(ert-deftest my/git-hunk-popup-terminal-uses-inline-preview ()
+  (cl-letf (((symbol-function 'display-graphic-p) #'ignore)
+            ((symbol-function 'diff-hl-show-hunk-inline) #'list))
+    (should (equal (my/diff-hl-show-hunk (current-buffer) 3)
+                   (list (current-buffer) 3)))))
 
 (ert-deftest my/git-hunk-saved-change-preserves-diff-like-content ()
   (git-islands-test-with-repo

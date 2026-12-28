@@ -130,30 +130,19 @@ The footer holds buttons and sets its own height, so ignore
 (require 'diff-hl)
 (require 'diff-hl-flydiff)
 (require 'diff-hl-show-hunk)
-(require 'diff-hl-show-hunk-inline)
-(require 'diff-hl-show-hunk-posframe)
 (require 'git-hunk)
+(require 'git-hunk-popup)
 ;; The shortcut reference (init-keys.el) lists only the keys added below.
 (my/keys-remember 'diff-hl-mode-map)
 
 ;; Keep both internal buffers out of the editor's tabs.
 (setq diff-hl-show-hunk-buffer-name " *diff-hl-show-hunk*"
-      diff-hl-show-hunk-diff-buffer-name " *diff-hl-show-hunk-diff*"
-      diff-hl-show-hunk-posframe-internal-border-width 1)
-
-(defun my/diff-hl-popup-border (&rest _)
-  "Draw the hunk popup's border in the theme's muted color."
-  (setq diff-hl-show-hunk-posframe-internal-border-color
-        (let ((color (face-attribute 'shadow :foreground nil t)))
-          (if (stringp color) color "gray60"))))
-(my/diff-hl-popup-border)
-(add-hook 'enable-theme-functions #'my/diff-hl-popup-border)
+      diff-hl-show-hunk-diff-buffer-name " *diff-hl-show-hunk-diff*")
 
 (setq diff-hl-draw-borders nil
       diff-hl-update-async t
       diff-hl-show-staged-changes t
-      diff-hl-show-hunk-function
-      (if (display-graphic-p) #'diff-hl-show-hunk-posframe #'diff-hl-show-hunk-inline))
+      diff-hl-show-hunk-function #'my/diff-hl-show-hunk)
 
 (define-fringe-bitmap 'my/diff-hl-bar (make-vector 1 #b11100000) nil nil '(center t))
 

@@ -1,12 +1,7 @@
 ;;; git-hunk.el --- Preview the change at a fringe marker -*- lexical-binding: t; -*-
 
 (require 'diff-hl-show-hunk)
-(require 'diff-hl-show-hunk-posframe)
 (require 'diff-mode)
-
-;; A one-line child frame suppresses the toolbar during measurement.
-;; Start tall enough to measure it, then let posframe fit the preview.
-(setf (alist-get 'height diff-hl-show-hunk-posframe-parameters) 3)
 
 (defun my/diff-hl--goto-empty-hunk (overlay)
   "Keep a zero-width deletion at its anchor when leaving the preview.
@@ -77,12 +72,6 @@ first hunk that search fails and the file headers become the preview."
       (diff-mode)
       (read-only-mode 1)
       (diff-hl-show-hunk--fill-original-content (car hunk))
-      ;; Let posframe measure the toolbar and round up to whole lines.
-      ;; Emacs estimates header height before the first redisplay.
-      (when (and (eq diff-hl-show-hunk-function #'diff-hl-show-hunk-posframe)
-                 diff-hl-show-hunk-posframe-show-header-line)
-        (setq-local frame-resize-pixelwise nil)
-        (setq-local header-line-format (diff-hl-show-hunk-posframe--header-line)))
       (goto-char (point-min))
       (when (cadr hunk)
         (re-search-forward "^\\+" nil t (1+ (cadr hunk)))

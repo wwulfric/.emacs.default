@@ -282,6 +282,9 @@
    `(markdown-ts-list-marker ((t (:foreground ,comment))))
    `(markdown-ts-block-quote ((t (:foreground ,comment))))
    '(markdown-ts-prose-quote-bar ((t (:background "#CBD5E1"))))
+   ;; End the box on the last visible code character.  Otherwise the hidden
+   ;; closing backtick takes the right edge with it.
+   '(markdown-ts-delimiter ((t (:inherit shadow :slant normal :weight normal :box nil))))
    '(markdown-ts-code-span ((t (:inherit fixed-pitch :height 0.90 :background "#F1F4F8"
                                 :foreground "#23405C" :box (:line-width -1 :color "#E2E8F0")))))
    '(markdown-ts-table ((t (:inherit fixed-pitch))))

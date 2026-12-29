@@ -27,6 +27,9 @@
 (declare-function my/welcome-show "init-welcome")
 (declare-function my/welcome-empty-buffer "init-welcome")
 (declare-function my/frame-title-directory "init-frame-title")
+(declare-function git-islands-diff-quit "git-islands-diff" (&optional frame))
+(declare-function git-islands-merge-close "git-islands-merge3" (merge))
+(declare-function my/compare-close "git-hunk-ediff" ())
 (declare-function git-islands-log-window "git-islands-log" (&optional frame))
 (declare-function git-islands-log-hide "git-islands-log" (&optional frame))
 (declare-function git-islands-log-show "git-islands-log" (root))
@@ -334,8 +337,13 @@ START and POINT default to the buffer's own point."
 A layout without any file tab (for example the start page) never overwrites
 the saved workspace."
   (let* ((frame (or frame (selected-frame)))
-         (state (progn (my/workspace--flush-queue frame)
-                       (my/workspace-capture frame))))
+         ;; A comparison temporarily owns the main windows.  Even a
+         ;; forced save must not flush pending tabs into that layout.
+         (state (unless (or (frame-parameter frame 'git-islands-diff)
+                            (frame-parameter frame 'git-islands-merge)
+                            (frame-parameter frame 'my/compare))
+                  (my/workspace--flush-queue frame)
+                  (my/workspace-capture frame))))
     (when (and state
                (> (my/workspace--count (plist-get state :layout) 'tabs) 0)
                (or force (not (equal state (frame-parameter frame 'my/workspace-saved)))))
@@ -350,6 +358,22 @@ the saved workspace."
         (my/workspace-meta-update
          root :name (my/workspace-root-name root)
          :branch (or branch (plist-get (my/workspace-meta-get root) :branch)))))))
+
+(defun my/workspace-before-diff (frame)
+  "Capture the normal editor before a comparison takes over FRAME."
+  (when (frame-parameter frame 'my/workspace-root)
+    (my/workspace-save frame)))
+
+(add-hook 'git-islands-diff-before-open-hook #'my/workspace-before-diff)
+
+(defun my/workspace--end-diff (frame)
+  "Release FRAME's comparison before replacing its workspace."
+  (when-let* ((merge (frame-parameter frame 'git-islands-merge)))
+    (with-selected-frame frame (git-islands-merge-close merge)))
+  (when (frame-parameter frame 'my/compare)
+    (with-selected-frame frame (my/compare-close)))
+  (when (frame-parameter frame 'git-islands-diff)
+    (git-islands-diff-quit frame)))
 
 (defun my/workspace-save-all ()
   "Save the workspace of every project frame; errors never block the caller."
@@ -569,6 +593,7 @@ already shown in the window keep their place."
   "Replace FRAME's windows with ROOT's saved workspace.
 FILES are opened afterwards, the first one selected.  GEOMETRY non-nil also
 restores the frame size and position."
+  (my/workspace--end-diff frame)
   (my/workspace--cancel-queue frame)
   (unless (eq frame (selected-frame)) (select-frame frame))
   (let* ((state (my/workspace-read-data (my/workspace-file root)))
@@ -685,6 +710,7 @@ frame's saved size and position."
           (dolist (file (reverse files))
             (switch-to-buffer (find-file-noselect file))))
       (let ((frame (if new-frame (make-frame) (selected-frame))))
+        (unless new-frame (my/workspace--end-diff frame))
         (my/workspace-save (selected-frame))
         (select-frame-set-input-focus frame)
         (my/workspace--restore frame root files (or geometry new-frame))))))
@@ -709,6 +735,7 @@ frame's saved size and position."
   (interactive)
   (let* ((root (my/workspace-current-root))
          (project (project-current nil root)))
+    (my/workspace--end-diff (selected-frame))
     (my/workspace-save nil t)
     (my/workspace--cancel-queue (selected-frame))
     (my/workspace--reset-frame (selected-frame))
@@ -726,6 +753,7 @@ frame's saved size and position."
               (root (my/workspace-normalize-root (project-root project))))
     (dolist (frame (frame-list))
       (when (equal (frame-parameter frame 'my/workspace-root) root)
+        (my/workspace--end-diff frame)
         (my/workspace-save frame)))))
 
 ;;;; Startup

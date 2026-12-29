@@ -12,10 +12,26 @@
   (when (and (eq major-mode 'markdown-ts-mode)
              (not (string-prefix-p " " (buffer-name)))
              (not (buffer-base-buffer))
+             (not (bound-and-true-p git-islands-diff-temporary-buffer))
              (treesit-parser-list nil 'markdown))
     (markdown-ts-prose-mode 1)))
 
 (add-hook 'markdown-ts-mode-hook #'my/markdown-setup)
+
+(defvar-local my/markdown-resume-after-diff nil)
+
+(defun my/markdown-diff-layout ()
+  "Let Diff own its gutters while borrowing a Markdown editor."
+  (cond
+   ((bound-and-true-p git-islands-diff-mode)
+    (when (bound-and-true-p markdown-ts-prose-mode)
+      (setq my/markdown-resume-after-diff t)
+      (markdown-ts-prose-mode -1)))
+   (my/markdown-resume-after-diff
+    (setq my/markdown-resume-after-diff nil)
+    (markdown-ts-prose-mode 1))))
+
+(add-hook 'git-islands-diff-mode-hook #'my/markdown-diff-layout)
 
 (defun my/markdown-keep-scroll-point ()
   "Keep the visible position chosen by pixel scrolling after hidden markup."

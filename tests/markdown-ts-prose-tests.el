@@ -20,6 +20,28 @@
     (markdown-ts-prose-mode -1)
     (should (eq (key-binding (kbd "C-c C-x m")) #'markdown-ts-prose-mode))))
 
+(ert-deftest prose-diff-layout-is-temporary ()
+  (skip-unless (and (treesit-ready-p 'markdown t)
+                    (treesit-ready-p 'markdown-inline t)))
+  (require 'git-islands-diff)
+  (with-temp-buffer
+    (rename-buffer "prose-diff-test.md" t)
+    (insert "# Title\n")
+    (markdown-ts-mode)
+    (should markdown-ts-prose-mode)
+    (git-islands-diff-mode 1)
+    (should-not markdown-ts-prose-mode)
+    (git-islands-diff-mode -1)
+    (should markdown-ts-prose-mode)
+    (markdown-ts-prose-mode -1)
+    (git-islands-diff-mode 1)
+    (git-islands-diff-mode -1)
+    (should-not markdown-ts-prose-mode))
+  (let ((snapshot (git-islands-diff-blob-buffer "HEAD" default-directory "test.md" "# Title\n")))
+    (unwind-protect
+        (should-not (buffer-local-value 'markdown-ts-prose-mode snapshot))
+      (kill-buffer snapshot))))
+
 (ert-deftest prose-sticky-lines-follow-outer-headings ()
   (prose-test-with "# Main\n\n## Sub\n\n### Detail\n\ntext\n"
     (goto-char 1)

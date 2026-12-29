@@ -19,6 +19,15 @@ minibuffer 面板、Islands 卡片布局，以及来自 [git-islands](https://gi
 - **Sticky Lines**：滚动时，窗口顶部钉住当前所在的 class、函数和代码块的第一行，点击可跳过去。
   `M-x my/sticky-lines-mode` 可以关掉。
 
+## 查看行内变更
+
+单击编辑器左边的 Git 变更色条，按 `e` 或点预览工具栏的比较图标。图形界面在
+当前编辑区显示原版和包含未保存修改的当前版本，宽窗口左右并排，窄窗口上下排列。
+
+两个窗格都是只读快照。按 `n` / `p` 跳到下一处或上一处差异，按 `r` 确认后将
+选中的差异回滚到源缓冲区。回滚可以撤销，编辑器的空闲自动保存仍然生效。按 `Esc`、`q` 或点右上角
+的关闭按钮恢复原布局。若手动切走了两个窗格，可用 `M-x my/compare-close` 退出。
+
 ## Markdown 阅读与编辑
 
 普通 `markdown-ts-mode` 文档自动开启 [markdown-ts-prose-mode](https://github.com/wwulfric/markdown-ts-prose)。

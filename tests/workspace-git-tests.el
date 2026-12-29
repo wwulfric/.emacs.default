@@ -1,4 +1,5 @@
 ;;; workspace-git-tests.el --- Project-local Git panes -*- lexical-binding: t; -*-
+(require 'git-islands-test-helpers)
 (require 'ert)
 (require 'cl-lib)
 (require 'init-workspace)
@@ -51,6 +52,54 @@
          (set-frame-parameter nil 'my/workspace-root saved-root)
          (dolist (buffer buffers) (when (buffer-live-p buffer) (kill-buffer buffer)))
          (delete-directory test-root t)))))
+
+(ert-deftest workspace-git-diff-skips-even-forced-save-before-flush ()
+  (workspace-git-test
+    (let ((frame (selected-frame)) calls)
+      (set-frame-parameter frame 'my/workspace-root root)
+      (cl-letf (((symbol-function 'my/workspace--flush-queue)
+                 (lambda (_) (push 'flush calls)))
+                ((symbol-function 'my/workspace-capture)
+                 (lambda (_) (push 'capture calls) nil)))
+        (my/workspace-before-diff frame)
+        (should (equal calls '(capture flush)))
+        (dolist (key '(git-islands-diff git-islands-merge my/compare))
+          (unwind-protect
+              (progn
+                (set-frame-parameter frame key 'active)
+                (my/workspace-save frame t)
+                (my/workspace-save-all)
+                (should (equal calls '(capture flush))))
+            (set-frame-parameter frame key nil)))))))
+
+(ert-deftest workspace-git-diff-keeps-persisted-single-editor ()
+  (require 'git-islands-diff)
+  (git-islands-test-with-repo
+    (let ((my/workspace-directory (expand-file-name "sessions/" root))
+          (old-root (frame-parameter nil 'my/workspace-root))
+          (old-state (frame-parameter nil 'my/workspace-saved))
+          (git-islands-diff-viewer 'side-by-side))
+      (unwind-protect
+          (save-window-excursion
+            (delete-other-windows)
+            (git-islands-test-write "README" "new\n")
+            (switch-to-buffer (find-file-noselect "README"))
+            (set-frame-parameter nil 'my/workspace-root root)
+            (git-islands-diff-show root "README" :left-rev "HEAD")
+            (let* ((file (my/workspace-file root))
+                   (saved (my/workspace-read-data file)))
+              (should (plist-get (plist-get saved :layout) :leaf))
+              (should (plist-get (plist-get (my/workspace-capture) :layout) :split))
+              (my/workspace-save-all)
+              (my/workspace-save nil t)
+              (should (equal saved (my/workspace-read-data file)))
+              (my/workspace-revert)
+              (should-not (frame-parameter nil 'git-islands-diff))
+              (should (window-live-p (window-main-window)))
+              (should (equal saved (my/workspace-read-data file)))))
+        (git-islands-diff-quit)
+        (set-frame-parameter nil 'my/workspace-root old-root)
+        (set-frame-parameter nil 'my/workspace-saved old-state)))))
 
 (ert-deftest workspace-reset-removes-protected-git-panes ()
   (workspace-git-test

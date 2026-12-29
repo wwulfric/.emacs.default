@@ -1,6 +1,7 @@
 ;;; navigation-tests.el --- Position history regressions -*- lexical-binding: t; -*-
 (require 'ert)
 (require 'init-navigation)
+(require 'lsp-bridge)
 (require 'isearch)
 
 (defmacro nav-test (&rest body)
@@ -117,7 +118,6 @@
      (should (xref-marker-stack-empty-p)))))
 
 (ert-deftest navigation-lsp-definition-callback ()
-  (skip-unless (featurep 'lsp-bridge))
   (nav-test
    ;; Exercise the real result handler without starting a language server.
    (lsp-bridge-define--jump (buffer-file-name b) "" '(:line 2 :character 3))
@@ -131,7 +131,6 @@
    (should (= (point) 26))))
 
 (ert-deftest navigation-lsp-key-bindings ()
-  (skip-unless (featurep 'lsp-bridge))
   (dolist (map (list global-map lsp-bridge-mode-map lsp-bridge-source-mode-map))
     (should (eq (lookup-key map (kbd "s-[")) #'xref-go-back))
     (should (eq (lookup-key map (kbd "s-]")) #'xref-go-forward))))

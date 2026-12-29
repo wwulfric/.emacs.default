@@ -26,4 +26,25 @@
     (search-forward "text")
     (should (equal (my/sticky-lines--scopes (point)) '(1 9)))))
 
+(ert-deftest prose-pixel-scroll-keeps-point-after-hidden-markup ()
+  (prose-test-with "Example `code` here\n"
+    (goto-char (point-min))
+    (search-forward "`")
+    (should (invisible-p (1- (point))))
+    (should-not (invisible-p (point)))
+    (let ((this-command 'pixel-scroll-precision)
+          (disable-point-adjustment nil))
+      (run-hooks 'post-command-hook)
+      (should disable-point-adjustment)
+      (setq disable-point-adjustment nil)
+      (forward-char)
+      (run-hooks 'post-command-hook)
+      (should-not disable-point-adjustment)
+      (backward-char)
+      (setq this-command 'backward-char)
+      (run-hooks 'post-command-hook)
+      (should-not disable-point-adjustment))
+    (markdown-ts-prose-mode -1)
+    (should-not (memq #'my/markdown-keep-scroll-point post-command-hook))))
+
 ;;; markdown-ts-prose-tests.el ends here

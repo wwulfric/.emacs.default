@@ -63,7 +63,7 @@
                  (lambda (_) (push 'capture calls) nil)))
         (my/workspace-before-diff frame)
         (should (equal calls '(capture flush)))
-        (dolist (key '(git-islands-diff git-islands-merge my/compare))
+        (dolist (key '(git-islands-diff git-islands-merge))
           (unwind-protect
               (progn
                 (set-frame-parameter frame key 'active)
@@ -96,6 +96,33 @@
               (my/workspace-revert)
               (should-not (frame-parameter nil 'git-islands-diff))
               (should (window-live-p (window-main-window)))
+              (should (equal saved (my/workspace-read-data file)))))
+        (git-islands-diff-quit)
+        (set-frame-parameter nil 'my/workspace-root old-root)
+        (set-frame-parameter nil 'my/workspace-saved old-state)))))
+
+(ert-deftest workspace-git-snapshot-never-persists-private-buffers ()
+  (require 'git-islands-snapshot)
+  (git-islands-test-with-repo
+    (let ((my/workspace-directory (expand-file-name "sessions/" root))
+          (old-root (frame-parameter nil 'my/workspace-root))
+          (old-state (frame-parameter nil 'my/workspace-saved)))
+      (unwind-protect
+          (save-window-excursion
+            (delete-other-windows)
+            (git-islands-test-write "README" "changed\n")
+            (find-file "README")
+            (set-frame-parameter nil 'my/workspace-root root)
+            (let* ((snap (git-islands-snapshot-capture (current-buffer) "HEAD"))
+                   (s (git-islands-diff-show-snapshot snap :line 1))
+                   (file (my/workspace-file root))
+                   (saved (my/workspace-read-data file)))
+              (should (plist-get (plist-get saved :layout) :leaf))
+              (my/workspace-save nil t)
+              (should (equal saved (my/workspace-read-data file)))
+              (my/workspace-revert)
+              (should-not (buffer-live-p (git-islands-diff-session-right s)))
+              (should-not (frame-parameter nil 'git-islands-diff))
               (should (equal saved (my/workspace-read-data file)))))
         (git-islands-diff-quit)
         (set-frame-parameter nil 'my/workspace-root old-root)

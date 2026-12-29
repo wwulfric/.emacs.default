@@ -1,4 +1,4 @@
-;;; git-hunk.el --- Preview the change at a fringe marker -*- lexical-binding: t; -*-
+;;; git-hunk.el --- Compatibility for inline diff-hl previews -*- lexical-binding: t; -*-
 
 (require 'diff-hl-show-hunk)
 (require 'diff-mode)
@@ -79,14 +79,6 @@ first hunk that search fails and the file headers become the preview."
       (list (current-buffer) (line-number-at-pos)))))
 
 (advice-add 'diff-hl-show-hunk-buffer :override #'my/diff-hl-hunk-buffer)
-
-(autoload 'my/compare-open "git-hunk-ediff")
-
-(defun my/diff-hl-ediff (original)
-  "Use the editor for GUI comparisons, leaving ORIGINAL in charge on TTY."
-  (if (display-graphic-p) (my/compare-open) (funcall original)))
-
-(advice-add 'diff-hl-ediff-current-hunk :around #'my/diff-hl-ediff)
 
 (provide 'git-hunk)
 ;;; git-hunk.el ends here

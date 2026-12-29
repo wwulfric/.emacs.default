@@ -14,6 +14,8 @@
 ;; The package is the submodule lisp/git-islands, on the load path with
 ;; the other packages under lisp.
 (require 'git-islands)
+(require 'git-islands-core)
+(require 'expui-icons)
 
 ;; The tool windows ask the editor around them through git-islands-env.el;
 ;; this configuration answers with its sidebar, islands, palette and status bar.
@@ -131,7 +133,7 @@ The footer holds buttons and sets its own height, so ignore
 (require 'diff-hl-flydiff)
 (require 'diff-hl-show-hunk)
 (require 'git-hunk)
-(require 'git-hunk-popup)
+(require 'diff-hl-show-hunk-inline)
 ;; The shortcut reference (init-keys.el) lists only the keys added below.
 (my/keys-remember 'diff-hl-mode-map)
 
@@ -141,8 +143,8 @@ The footer holds buttons and sets its own height, so ignore
 
 (setq diff-hl-draw-borders nil
       diff-hl-update-async t
-      diff-hl-show-staged-changes t
-      diff-hl-show-hunk-function #'my/diff-hl-show-hunk)
+      diff-hl-show-staged-changes t)
+(git-islands-hunk-mode 1)
 
 (define-fringe-bitmap 'my/diff-hl-bar (make-vector 1 #b11100000) nil nil '(center t))
 

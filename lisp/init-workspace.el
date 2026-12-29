@@ -29,7 +29,6 @@
 (declare-function my/frame-title-directory "init-frame-title")
 (declare-function git-islands-diff-quit "git-islands-diff" (&optional frame))
 (declare-function git-islands-merge-close "git-islands-merge3" (merge))
-(declare-function my/compare-close "git-hunk-ediff" ())
 (declare-function git-islands-log-window "git-islands-log" (&optional frame))
 (declare-function git-islands-log-hide "git-islands-log" (&optional frame))
 (declare-function git-islands-log-show "git-islands-log" (root))
@@ -340,8 +339,7 @@ the saved workspace."
          ;; A comparison temporarily owns the main windows.  Even a
          ;; forced save must not flush pending tabs into that layout.
          (state (unless (or (frame-parameter frame 'git-islands-diff)
-                            (frame-parameter frame 'git-islands-merge)
-                            (frame-parameter frame 'my/compare))
+                            (frame-parameter frame 'git-islands-merge))
                   (my/workspace--flush-queue frame)
                   (my/workspace-capture frame))))
     (when (and state
@@ -370,8 +368,6 @@ the saved workspace."
   "Release FRAME's comparison before replacing its workspace."
   (when-let* ((merge (frame-parameter frame 'git-islands-merge)))
     (with-selected-frame frame (git-islands-merge-close merge)))
-  (when (frame-parameter frame 'my/compare)
-    (with-selected-frame frame (my/compare-close)))
   (when (frame-parameter frame 'git-islands-diff)
     (git-islands-diff-quit frame)))
 
